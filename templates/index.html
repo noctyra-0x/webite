@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia &amp; Bean</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0A09;--card:#171210;--gold:#D6AF66;--ink:#F7F1E8;--line:#d6af6633;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.65 'Plus Jakarta Sans',sans-serif}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.1}
+h1{font-size:clamp(3.2rem,9vw,7rem)} h2{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:24px} h3{font-size:1.5rem}
+nav{position:fixed;inset:0 0 auto;z-index:5;display:flex;gap:22px;align-items:center;padding:14px 5vw;background:#0d0a09e6;border-bottom:1px solid var(--line)}
+nav b{font:600 1.5rem 'Cormorant Garamond',serif;margin-right:auto} a{color:var(--ink);text-decoration:none}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 16px}
+input,select{width:100%} button{cursor:pointer}
+button:hover,a:hover{border-color:var(--gold);color:var(--gold)}
+.gold{background:var(--gold);color:var(--bg);font-weight:600}.gold:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header{position:relative;min-height:100vh;display:flex;align-items:flex-end;padding:0 5vw 10vh;overflow:hidden}
+.ph{background:radial-gradient(circle at 40% 30%,#5a3d28,#171210 70%)}
+header .ph{position:absolute;inset:0}
+img{width:100%;height:100%;object-fit:cover;display:block}
+header .ph img{animation:zoom 14s ease-out both}
+header .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,var(--bg))}
+header>div:not(.ph){position:relative} header p{max-width:48ch;margin:16px 0 26px}
+.badge{position:absolute!important;right:5vw;top:18vh;border:1px solid var(--gold);border-radius:50%;width:120px;height:120px;display:grid;place-content:center;text-align:center;font:600 1.15rem 'Cormorant Garamond',serif;background:#0d0a09b3;animation:float 5s ease-in-out infinite}
+section{padding:90px 5vw;max-width:1300px;margin:auto}
+.js section{opacity:0;transform:translateY(30px);transition:.8s}.js section.in{opacity:1;transform:none}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}.tabs .on{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .3s,border-color .3s}
+.card:hover{border-color:var(--gold);box-shadow:0 0 32px #d6af6644}
+.card .ph{aspect-ratio:4/3;overflow:hidden}.card img{transition:transform .7s}.card:hover img{transform:scale(1.08)}
+.card div:last-child{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+form{display:grid;gap:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pass{margin-top:22px;border:1px dashed var(--gold);border-radius:8px;padding:24px;animation:rise .6s}
+aside{position:fixed;top:0;bottom:0;right:0;width:min(420px,100%);z-index:9;background:var(--card);border-left:1px solid var(--gold);padding:24px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:.4s}
+aside.open{transform:none;visibility:visible} aside h3{margin:12px 0}
+.line{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.line span{flex:1}.line button{padding:2px 11px}
+dialog{margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:30px;width:min(420px,92%);animation:rise .5s}
+dialog::backdrop{background:#000b}
+footer{border-top:1px solid var(--line);padding:50px 5vw;display:grid;gap:20px;justify-items:start}
+footer form{display:flex;flex-wrap:wrap}footer input{width:260px}
+@keyframes zoom{from{transform:scale(1.12)}} @keyframes float{50%{transform:translateY(-12px)}} @keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@media(max-width:600px){nav a,.badge{display:none}.badge{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><b>Aurelia &amp; Bean</b><a href="#menu">Menu</a><a href="#reserve">Reserve</a><button id="bagBtn">Bag (0)</button></nav>
+
+<header>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=2000&q=80" alt="Latte art in warm café light" onerror="this.remove()"></div>
+  <div class="badge">Roasted<br>in house</div>
+  <div>
+    <h1>Aurelia &amp; Bean</h1>
+    <p>Artisanal Roastery, Morning Viennoiserie &amp; Midnight Pour</p>
+    <a href="#menu"><button class="gold">Order from the menu</button></a>
+  </div>
+</header>
+
+<section id="menu">
+  <h2>From the roastery and the oven</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid">Loading the menu…</div>
+</section>
+
+<section id="reserve">
+  <h2>Reserve a lounge or breakfast table</h2>
+  <form id="resForm">
+    <div class="two">
+      <input name="name" placeholder="Name" aria-label="Name" required>
+      <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+      <input name="phone" type="tel" placeholder="Phone" aria-label="Phone" required>
+      <input name="date" type="date" aria-label="Date" required>
+      <select name="time" aria-label="Time"><option>08:00<option>09:30<option>11:00<option>13:00<option>15:00<option>18:00<option>20:00<option>22:00</select>
+      <input name="guests" type="number" min="1" max="8" value="2" aria-label="Guests" required>
+      <select name="zone" aria-label="Zone"><option>Velvet Lounge<option>Window Atelier<option>Garden Terrace<option>Roastery Counter</select>
+      <button class="gold">Reserve table</button>
+    </div>
+  </form>
+  <div id="pass" aria-live="polite"></div>
+</section>
+
+<footer>
+  <h3>Letters from the roastery</h3>
+  <form id="newsForm"><input name="email" type="email" placeholder="Email" aria-label="Email for newsletter" required><button>Subscribe</button></form>
+  <p id="newsMsg" aria-live="polite"></p>
+  <button id="ownerBtn">Owner: live database preview</button>
+</footer>
+
+<aside id="bag" aria-label="Order bag">
+  <button data-close>Close</button><h3>Your bag</h3>
+  <div id="lines"></div><h3 id="total"></h3>
+  <form id="orderForm">
+    <input name="name" placeholder="Name" aria-label="Name" required>
+    <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+    <input name="phone" type="tel" placeholder="Phone" aria-label="Phone" required>
+    <input name="notes" placeholder="Notes (optional)" aria-label="Notes">
+    <button class="gold">Place order</button><p id="orderErr" role="alert"></p>
+  </form>
+</aside>
+<aside id="owner" aria-label="Database preview"><button data-close>Close</button><div id="dash"></div></aside>
+<dialog id="receipt"><div id="receiptBody"></div><form method="dialog"><button class="gold">Done</button></form></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = c => '$' + (c / 100).toFixed(2);
+let menu = [], bag = {};
+
+async function api(url, data, headers = {}) {
+  const res = await fetch(url, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {headers});
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(json.error || 'Request failed. Try again.'), {status:res.status});
+  return json;
+}
+function send(form, handler, fail) {
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.submitter || form.querySelector('button'); btn.disabled = true;
+    try { await handler(Object.fromEntries(new FormData(form))); }
+    catch (err) { fail(err.message); }
+    btn.disabled = false;
+  };
+}
+
+function show(cat) {
+  $('#grid').innerHTML = menu.filter(i => cat === 'All' || i.category === cat).map(i => `
+    <article class="card">
+      <div class="ph"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()"></div>
+      <div><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p>
+      <div class="row"><b>${money(i.price)}</b><button data-add="${i.id}">Add to bag</button></div></div>
+    </article>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.textContent === cat));
+}
+api('/api/menu').then(d => {
+  menu = d.items;
+  $('#tabs').innerHTML = ['All', ...new Set(menu.map(i => i.category))].map(c => `<button>${esc(c)}</button>`).join('');
+  show('All');
+}).catch(() => $('#grid').textContent = 'The menu did not load. Start app.py, then refresh.');
+$('#tabs').onclick = e => e.target.matches('button') && show(e.target.textContent);
+
+// 3D tilt toward the pointer
+$('#grid').onpointermove = e => {
+  const c = e.target.closest('.card'); if (!c || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r = c.getBoundingClientRect();
+  c.style.transform = `perspective(800px) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 6}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 6}deg)`;
+};
+$('#grid').onpointerout = e => { const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) c.style.transform = ''; };
+
+function drawBag() {
+  const rows = Object.entries(bag).map(([id, qty]) => ({...menu.find(i => i.id == id), qty}));
+  $('#bagBtn').textContent = `Bag (${rows.reduce((n, r) => n + r.qty, 0)})`;
+  $('#lines').innerHTML = rows.map(r => `<div class="line"><span>${esc(r.name)}</span>
+    <button data-id="${r.id}" data-step="-1" aria-label="Less">−</button>${r.qty}<button data-id="${r.id}" data-step="1" aria-label="More">+</button></div>`).join('')
+    || '<p>Your bag is empty. Add something from the menu.</p>';
+  $('#total').textContent = 'Total ' + money(rows.reduce((n, r) => n + r.price * r.qty, 0));
+}
+function change(id, step) {
+  const q = Math.min(20, (bag[id] || 0) + step);
+  q > 0 ? bag[id] = q : delete bag[id];
+  drawBag();
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.add) { change(t.dataset.add, 1); $('#bag').classList.add('open'); }
+  if (t.dataset.step) change(t.dataset.id, +t.dataset.step);
+  if ('close' in t.dataset) t.closest('aside').classList.remove('open');
+});
+document.addEventListener('keydown', e => e.key === 'Escape' && document.querySelectorAll('aside').forEach(a => a.classList.remove('open')));
+$('#bagBtn').onclick = () => $('#bag').classList.add('open');
+drawBag();
+
+send($('#orderForm'), async data => {
+  $('#orderErr').textContent = '';
+  data.items = Object.entries(bag).map(([id, qty]) => ({id:+id, qty}));
+  const o = await api('/api/orders', data);
+  $('#receiptBody').innerHTML = `<h3>Order received</h3><p>Receipt <b>${esc(o.receipt)}</b></p>` +
+    o.items.map(i => `<div class="line"><span>${i.qty} × ${esc(i.name)}</span>${money(i.qty * i.price)}</div>`).join('') + `<h3>Total ${money(o.total)}</h3>`;
+  bag = {}; drawBag(); $('#orderForm').reset(); $('#bag').classList.remove('open'); $('#receipt').showModal();
+}, msg => $('#orderErr').textContent = msg);
+
+$('[name=date]').min = new Date().toLocaleDateString('en-CA');
+send($('#resForm'), async data => {
+  const r = await api('/api/reservations', data);
+  $('#pass').innerHTML = `<div class="pass"><h3>Your table is booked</h3><p>${esc(r.name)}, ${r.guests} guest(s), ${esc(r.zone)}<br>${esc(r.date)} at ${esc(r.time)}</p><h2>${esc(r.code)}</h2></div>`;
+}, msg => $('#pass').innerHTML = `<div class="pass">${esc(msg)}</div>`);
+send($('#newsForm'), async data => { $('#newsMsg').textContent = (await api('/api/newsletter', data)).message; }, msg => $('#newsMsg').textContent = msg);
+
+async function dashboard(key) {
+  try {
+    const d = await api('/api/admin/dashboard', null, key ? {'X-Admin-Key':key} : {});
+    const list = (title, rows, f) => `<h3>${title}</h3>` + (rows.map(r => `<div class="line"><span>${f(r)}</span></div>`).join('') || '<p>Nothing yet.</p>');
+    $('#dash').innerHTML =
+      list('Recent orders', d.orders, o => `${esc(o.receipt)}, ${esc(o.name)}, ${money(o.total)}<br>${esc(o.created)}`) +
+      list('Recent reservations', d.reservations, r => `${esc(r.code)}, ${esc(r.name)}, ${r.guests} guest(s)<br>${esc(r.date)} ${esc(r.time)}, ${esc(r.zone)}`);
+  } catch (err) {
+    $('#dash').innerHTML = `<h3>${esc(err.message)}</h3>` + (err.status === 401 ? '<form id="keyForm"><input name="key" type="password" aria-label="Owner key" required><button>Unlock</button></form>' : '');
+    const f = $('#keyForm'); if (f) f.onsubmit = e => { e.preventDefault(); dashboard(f.elements.key.value); };
+  }
+}
+$('#ownerBtn').onclick = () => { $('#owner').classList.add('open'); dashboard(); };
+
+document.documentElement.classList.add('js');
+const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold:0});
+document.querySelectorAll('section').forEach(s => seen.observe(s));
+</script>
+</body>
+</html>
